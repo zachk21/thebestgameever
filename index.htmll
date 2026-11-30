@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coin Clicker</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #141e30, #243b55);
+        color: white;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin: 0;
+        padding: 30px 15px;
+    }
+
+    h1 {
+        font-size: 42px;
+        color: #ffd700;
+    }
+
+    .game {
+        max-width: 500px;
+        margin: auto;
+        background: #1d2939;
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px #0006;
+    }
+
+    #coins {
+        font-size: 48px;
+        color: #ffd700;
+        font-weight: bold;
+        margin: 20px;
+    }
+
+    #clicker {
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        border: 7px solid #e6a800;
+        background: linear-gradient(#ffe66d, #ffb700);
+        font-size: 75px;
+        cursor: pointer;
+        box-shadow: 0 8px 0 #a66c00;
+        transition: transform 0.1s;
+    }
+
+    #clicker:active {
+        transform: scale(0.92);
+        box-shadow: 0 3px 0 #a66c00;
+    }
+
+    .stats {
+        margin: 20px;
+        line-height: 1.8;
+        font-size: 17px;
+    }
+
+    .upgrade {
+        background: #293b52;
+        border: 2px solid #405675;
+        border-radius: 12px;
+        padding: 15px;
+        margin: 12px 0;
+    }
+
+    .upgrade button {
+        background: #20b878;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+    }
+
+    .upgrade button:hover {
+        background: #15945f;
+    }
+
+    button:disabled {
+        background: #555 !important;
+        cursor: not-allowed;
+    }
+
+    #saveStatus {
+        color: #aaa;
+        font-size: 13px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>💰 COIN CLICKER</h1>
+
+<div class="game">
+
+    <div id="coins">0 Coins</div>
+
+    <button id="clicker" onclick="clickCoin()">🪙</button>
+
+    <div class="stats">
+        <div>Coins per click: <b id="power">1</b></div>
+        <div>Coins per second: <b id="cps">0</b></div>
+        <div>Total earned: <b id="total">0</b></div>
+    </div>
+
+    <h2>🛒 UPGRADES</h2>
+
+    <div class="upgrade">
+        <h3>💪 Stronger Clicks</h3>
+        <p>Earn 1 additional coin per click.</p>
+        <p>Cost: <b id="clickCost">25</b> coins</p>
+        <button id="clickBuy" onclick="buyClick()">Buy Upgrade</button>
+    </div>
+
+    <div class="upgrade">
+        <h3>🤖 Auto Clicker</h3>
+        <p>Automatically earns 1 coin per second.</p>
+        <p>Cost: <b id="autoCost">50</b> coins</p>
+        <button id="autoBuy" onclick="buyAuto()">Buy Upgrade</button>
+    </div>
+
+    <div class="upgrade">
+        <h3>⚡ Super Clicker</h3>
+        <p>Earn 10 additional coins per click.</p>
+        <p>Cost: <b id="superCost">250</b> coins</p>
+        <button id="superBuy" onclick="buySuper()">Buy Upgrade</button>
+    </div>
+
+    <br>
+    <button onclick="resetGame()" style="background:#bd4141;color:white;padding:10px;border:0;border-radius:8px;cursor:pointer;">
+        Reset Game
+    </button>
+
+    <p id="saveStatus">Game automatically saves.</p>
+
+</div>
+
+<script>
+let coins = 0;
+let power = 1;
+let cps = 0;
+let total = 0;
+
+let clickCost = 25;
+let autoCost = 50;
+let superCost = 250;
+
+function update() {
+    document.getElementById("coins").innerText =
+        Math.floor(coins) + " Coins";
+
+    document.getElementById("power").innerText = power;
+    document.getElementById("cps").innerText = cps;
+    document.getElementById("total").innerText = Math.floor(total);
+
+    document.getElementById("clickCost").innerText = clickCost;
+    document.getElementById("autoCost").innerText = autoCost;
+    document.getElementById("superCost").innerText = superCost;
+
+    document.getElementById("clickBuy").disabled = coins < clickCost;
+    document.getElementById("autoBuy").disabled = coins < autoCost;
+    document.getElementById("superBuy").disabled = coins < superCost;
+}
+
+function clickCoin() {
+    coins += power;
+    total += power;
+    update();
+    saveGame();
+}
+
+function buyClick() {
+    if (coins >= clickCost) {
+        coins -= clickCost;
+        power += 1;
+        clickCost = Math.floor(clickCost * 1.6);
+        update();
+        saveGame();
+    }
+}
+
+function buyAuto() {
+    if (coins >= autoCost) {
+        coins -= autoCost;
+        cps += 1;
+        autoCost = Math.floor(autoCost * 1.7);
+        update();
+        saveGame();
+    }
+}
+
+function buySuper() {
+    if (coins >= superCost) {
+        coins -= superCost;
+        power += 10;
+        superCost = Math.floor(superCost * 2);
+        update();
+        saveGame();
+    }
+}
+
+function saveGame() {
+    localStorage.setItem("coinClickerSave", JSON.stringify({
+        coins, power, cps, total,
+        clickCost, autoCost, superCost
+    }));
+
+    document.getElementById("saveStatus").innerText =
+        "Game automatically saves.";
+}
+
+function loadGame() {
+    let saved = localStorage.getItem("coinClickerSave");
+
+    if (saved) {
+        try {
+            let data = JSON.parse(saved);
+
+            coins = data.coins ?? 0;
+            power = data.power ?? 1;
+            cps = data.cps ?? 0;
+            total = data.total ?? 0;
+            clickCost = data.clickCost ?? 25;
+            autoCost = data.autoCost ?? 50;
+            superCost = data.superCost ?? 250;
+        } catch (error) {
+            console.log("Could not load save.");
+        }
+    }
+
+    update();
+}
+
+function resetGame() {
+    if (confirm("Are you sure you want to reset your progress?")) {
+        localStorage.removeItem("coinClickerSave");
+
+        coins = 0;
+        power = 1;
+        cps = 0;
+        total = 0;
+        clickCost = 25;
+        autoCost = 50;
+        superCost = 250;
+
+        update();
+        saveGame();
+    }
+}
+
+setInterval(function() {
+    coins += cps;
+    total += cps;
+    update();
+}, 1000);
+
+setInterval(saveGame, 5000);
+
+loadGame();
+</script>
+
+</body>
+</html>
