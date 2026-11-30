@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My First Game</title>
+    <style>
+        body {
+            background: #222;
+            color: white;
+            text-align: center;
+            font-family: Arial;
+            padding-top: 100px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>My First Game!</h1>
+    <h2>Click the button to earn points!</h2>
+
+    <h1 id="score">0</h1>
+
+    <button onclick="addPoint()">Click Me!</button>
+
+    <script>
+        let points = 0;
+
+        function addPoint() {
+            points++;
+            document.getElementById("score").innerText = points;
+        }
+    </script>
+</body>
+</html>
